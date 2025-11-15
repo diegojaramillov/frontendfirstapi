@@ -1,0 +1,460 @@
+<!-- 
+    Ejemplos de Uso de la API - Series Manager
+    Este archivo muestra cómo hacer peticiones HTTP a la API
+    Abre la consola (F12) para ver los ejemplos en acción
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Examples - Series Manager</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1, h2 { color: #ff9500; }
+        .example {
+            background: white;
+            border-left: 4px solid #ff9500;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        pre {
+            background: #333;
+            color: #fff;
+            padding: 10px;
+            overflow-x: auto;
+            border-radius: 4px;
+        }
+        code { font-family: 'Courier New', monospace; }
+        button {
+            background: #ff9500;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover { background: #ff7200; }
+        .note { background: #fff3cd; padding: 10px; border-radius: 4px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>📺 Ejemplos de Uso - API Series Manager</h1>
+    
+    <div class="note">
+        <strong>⚠️ Nota:</strong> Abre la consola del navegador (F12) para ver los resultados de las peticiones.
+    </div>
+
+    <h2>1️⃣ Autenticación</h2>
+    
+    <div class="example">
+        <h3>Registrar Usuario</h3>
+        <p>POST /auth/register</p>
+        <button onclick="exampleRegister()">Ejecutar Ejemplo</button>
+        <pre>const data = await fetch('http://127.0.0.1:5000/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+        username: 'usuario123',
+        password: 'contraseña123',
+        role: 'user'
+    })
+});
+const response = await data.json();
+console.log(response);</pre>
+    </div>
+
+    <div class="example">
+        <h3>Login Usuario</h3>
+        <p>POST /auth/login</p>
+        <button onclick="exampleLogin()">Ejecutar Ejemplo</button>
+        <pre>const data = await fetch('http://127.0.0.1:5000/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+        username: 'admin',
+        password: 'admin123'
+    })
+});
+const response = await data.json();
+console.log('Token:', response.access_token);
+localStorage.setItem('token', response.access_token);</pre>
+    </div>
+
+    <h2>2️⃣ Operaciones en Series</h2>
+
+    <div class="example">
+        <h3>Obtener Todas las Series</h3>
+        <p>GET /series</p>
+        <button onclick="exampleGetAllSeries()">Ejecutar Ejemplo</button>
+        <pre>const token = localStorage.getItem('token');
+const data = await fetch('http://127.0.0.1:5000/series', {
+    method: 'GET',
+    headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+    }
+});
+const series = await data.json();
+console.log('Series:', series);</pre>
+    </div>
+
+    <div class="example">
+        <h3>Obtener Serie por ID</h3>
+        <p>GET /series/&lt;id&gt;</p>
+        <button onclick="exampleGetSeriesById()">Ejecutar Ejemplo</button>
+        <pre>const token = localStorage.getItem('token');
+const id = 1; // ID de la serie
+const data = await fetch(`http://127.0.0.1:5000/series/${id}`, {
+    method: 'GET',
+    headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+    }
+});
+const serie = await data.json();
+console.log('Serie:', serie);</pre>
+    </div>
+
+    <div class="example">
+        <h3>Crear Nueva Serie (Admin)</h3>
+        <p>POST /series</p>
+        <button onclick="exampleCreateSeries()">Ejecutar Ejemplo</button>
+        <pre>const token = localStorage.getItem('token');
+const data = await fetch('http://127.0.0.1:5000/series', {
+    method: 'POST',
+    headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+        title: 'The Office',
+        description: 'Una comedia sobre una oficina',
+        year: 2005,
+        genre: 'Comedia',
+        rating: 8.9
+    })
+});
+const newSerie = await data.json();
+console.log('Serie creada:', newSerie);</pre>
+    </div>
+
+    <div class="example">
+        <h3>Actualizar Serie (Admin)</h3>
+        <p>PUT /series/&lt;id&gt;</p>
+        <button onclick="exampleUpdateSeries()">Ejecutar Ejemplo</button>
+        <pre>const token = localStorage.getItem('token');
+const id = 1;
+const data = await fetch(`http://127.0.0.1:5000/series/${id}`, {
+    method: 'PUT',
+    headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+        title: 'The Office - Actualizada',
+        rating: 9.0
+    })
+});
+const updatedSerie = await data.json();
+console.log('Serie actualizada:', updatedSerie);</pre>
+    </div>
+
+    <div class="example">
+        <h3>Eliminar Serie (Admin)</h3>
+        <p>DELETE /series/&lt;id&gt;</p>
+        <button onclick="exampleDeleteSeries()">Ejecutar Ejemplo</button>
+        <pre>const token = localStorage.getItem('token');
+const id = 1;
+const data = await fetch(`http://127.0.0.1:5000/series/${id}`, {
+    method: 'DELETE',
+    headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+    }
+});
+const result = await data.json();
+console.log('Resultado:', result);</pre>
+    </div>
+
+    <h2>3️⃣ Funciones Auxiliares</h2>
+
+    <div class="example">
+        <h3>Clase APIClient Reutilizable</h3>
+        <pre>class APIClient {
+    constructor(baseURL = 'http://127.0.0.1:5000') {
+        this.baseURL = baseURL;
+        this.token = localStorage.getItem('token');
+    }
+
+    async request(endpoint, options = {}) {
+        const headers = {
+            'Content-Type': 'application/json',
+            ...options.headers
+        };
+
+        if (this.token) {
+            headers['Authorization'] = `Bearer ${this.token}`;
+        }
+
+        const response = await fetch(`${this.baseURL}${endpoint}`, {
+            ...options,
+            headers
+        });
+
+        return response.json();
+    }
+
+    async getSeries() {
+        return this.request('/series');
+    }
+
+    async createSeries(data) {
+        return this.request('/series', {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
+    }
+}
+
+// Uso:
+const api = new APIClient();
+const series = await api.getSeries();
+console.log(series);</pre>
+    </div>
+
+    <h2>⚙️ Códigos de Error Comunes</h2>
+
+    <div class="example">
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr style="background: #f0f0f0;">
+                <th style="border: 1px solid #ddd; padding: 10px;">Código</th>
+                <th style="border: 1px solid #ddd; padding: 10px;">Significado</th>
+                <th style="border: 1px solid #ddd; padding: 10px;">Solución</th>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 10px;">200</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">OK - Éxito</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">N/A</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 10px;">201</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">Created - Recurso creado</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">N/A</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 10px;">400</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">Bad Request - Datos inválidos</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">Verifica el JSON enviado</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 10px;">401</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">Unauthorized - No autenticado</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">Inicia sesión primero</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 10px;">403</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">Forbidden - Rol insuficiente</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">Necesitas rol admin</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 10px;">404</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">Not Found - Recurso no existe</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">Verifica el ID</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 10px;">500</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">Server Error - Error del servidor</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">Contacta soporte</td>
+            </tr>
+        </table>
+    </div>
+
+    <h2>🔗 Links Útiles</h2>
+
+    <div class="example">
+        <ul>
+            <li><a href="/">Volver a la App</a></li>
+            <li><a href="https://github.com/diegojaramillov/First-api">Repositorio</a></li>
+            <li><a href="https://developer.mozilla.org/es/docs/Web/API/Fetch_API">Fetch API - MDN</a></li>
+            <li><a href="https://jwt.io/">JWT Debugger</a></li>
+        </ul>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000';
+
+        async function exampleRegister() {
+            try {
+                console.log('📤 Registrando usuario...');
+                const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: `user_${Date.now()}`,
+                        password: 'password123',
+                        role: 'user'
+                    })
+                });
+                const data = await response.json();
+                console.log('✅ Respuesta:', data);
+            } catch (error) {
+                console.error('❌ Error:', error);
+            }
+        }
+
+        async function exampleLogin() {
+            try {
+                console.log('📤 Haciendo login...');
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'admin123'
+                    })
+                });
+                const data = await response.json();
+                console.log('✅ Respuesta:', data);
+                if (data.access_token) {
+                    localStorage.setItem('token', data.access_token);
+                    console.log('💾 Token guardado en localStorage');
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+            }
+        }
+
+        async function exampleGetAllSeries() {
+            try {
+                console.log('📤 Obteniendo todas las series...');
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    console.warn('⚠️ Primero debes hacer login');
+                    return;
+                }
+                const response = await fetch(`${API_BASE_URL}/series`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const data = await response.json();
+                console.log('✅ Series:', data);
+            } catch (error) {
+                console.error('❌ Error:', error);
+            }
+        }
+
+        async function exampleGetSeriesById() {
+            try {
+                console.log('📤 Obteniendo serie con ID 1...');
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    console.warn('⚠️ Primero debes hacer login');
+                    return;
+                }
+                const response = await fetch(`${API_BASE_URL}/series/1`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const data = await response.json();
+                console.log('✅ Serie:', data);
+            } catch (error) {
+                console.error('❌ Error:', error);
+            }
+        }
+
+        async function exampleCreateSeries() {
+            try {
+                console.log('📤 Creando nueva serie...');
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    console.warn('⚠️ Primero debes hacer login como admin');
+                    return;
+                }
+                const response = await fetch(`${API_BASE_URL}/series`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        title: `Serie ${Date.now()}`,
+                        description: 'Una serie de ejemplo',
+                        year: 2024,
+                        genre: 'Drama',
+                        rating: 8.5
+                    })
+                });
+                const data = await response.json();
+                console.log('✅ Serie creada:', data);
+            } catch (error) {
+                console.error('❌ Error:', error);
+            }
+        }
+
+        async function exampleUpdateSeries() {
+            try {
+                console.log('📤 Actualizando serie...');
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    console.warn('⚠️ Primero debes hacer login como admin');
+                    return;
+                }
+                const response = await fetch(`${API_BASE_URL}/series/1`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        title: 'Serie Actualizada',
+                        rating: 9.0
+                    })
+                });
+                const data = await response.json();
+                console.log('✅ Serie actualizada:', data);
+            } catch (error) {
+                console.error('❌ Error:', error);
+            }
+        }
+
+        async function exampleDeleteSeries() {
+            try {
+                console.log('📤 Eliminando serie...');
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    console.warn('⚠️ Primero debes hacer login como admin');
+                    return;
+                }
+                const response = await fetch(`${API_BASE_URL}/series/1`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const data = await response.json();
+                console.log('✅ Respuesta:', data);
+            } catch (error) {
+                console.error('❌ Error:', error);
+            }
+        }
+
+        console.log('💡 Usa los botones o ejecuta los ejemplos en la consola');
+    </script>
+</body>
+</html>

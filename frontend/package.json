@@ -1,0 +1,27 @@
+{
+  "name": "series-manager-frontend",
+  "version": "1.0.0",
+  "description": "Frontend moderno para gestión de series con API REST",
+  "main": "index.html",
+  "scripts": {
+    "serve": "python -m http.server 5500",
+    "serve-py2": "python -m SimpleHTTPServer 5500",
+    "serve-node": "npx http-server -p 5500"
+  },
+  "keywords": [
+    "rest-api",
+    "frontend",
+    "jwt",
+    "series",
+    "crud"
+  ],
+  "author": "Diego Jaramillo",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/diegojaramillov/First-api.git"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

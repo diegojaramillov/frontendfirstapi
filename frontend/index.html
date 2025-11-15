@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Series Manager - API REST</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <h1>📺 Series Manager</h1>
+            </div>
+            <div class="navbar-menu" id="navbarMenu">
+                <a href="#" class="nav-link" onclick="showSection('home')">Home</a>
+                <a href="#" class="nav-link" onclick="showSection('series')">Series</a>
+                <a href="#" class="nav-link admin-only" id="adminLink" onclick="showSection('admin')" style="display:none;">Admin</a>
+                <button class="btn-logout" id="logoutBtn" onclick="logout()" style="display:none;">Logout</button>
+                <button class="btn-login" id="loginBtn" onclick="showSection('auth')" style="display:none;">Login</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- Auth Section -->
+        <section id="auth" class="section" style="display:none;">
+            <div class="auth-container">
+                <div class="auth-box">
+                    <h2 id="authTitle">Login</h2>
+                    <form id="authForm" onsubmit="handleAuth(event)">
+                        <div class="form-group">
+                            <label for="username">Usuario:</label>
+                            <input type="text" id="username" name="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Contraseña:</label>
+                            <input type="password" id="password" name="password" required>
+                        </div>
+                        <input type="hidden" id="authMode" value="login">
+                        <button type="submit" class="btn-primary">Entrar</button>
+                    </form>
+                    <p class="auth-toggle">
+                        <span id="toggleText">¿No tienes cuenta?</span>
+                        <a href="#" onclick="toggleAuthMode(event)">
+                            <span id="toggleLink">Registrarse</span>
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Home Section -->
+        <section id="home" class="section">
+            <div class="home-content">
+                <h2>Bienvenido a Series Manager</h2>
+                <p>Gestiona tu colección de series favoritas con esta aplicación moderna.</p>
+                <div class="home-features">
+                    <div class="feature-card">
+                        <h3>📋 Explora</h3>
+                        <p>Busca y explora todas las series disponibles en la plataforma.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>✏️ Administra</h3>
+                        <p>Los administradores pueden agregar, editar y eliminar series.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🔐 Segura</h3>
+                        <p>Tu información está protegida con autenticación JWT.</p>
+                    </div>
+                </div>
+                <button class="btn-primary btn-large" onclick="showSection('series')">Ver Series</button>
+            </div>
+        </section>
+
+        <!-- Series Section -->
+        <section id="series" class="section" style="display:none;">
+            <div class="series-header">
+                <h2>Series</h2>
+                <button class="btn-secondary admin-only" id="addSeriesBtn" onclick="openAddSeriesModal()" style="display:none;">+ Agregar Serie</button>
+            </div>
+
+            <div class="series-controls">
+                <input type="text" id="searchInput" placeholder="Buscar series..." class="search-input">
+            </div>
+
+            <div class="series-grid" id="seriesGrid">
+                <p class="loading">Cargando series...</p>
+            </div>
+        </section>
+
+        <!-- Admin Section -->
+        <section id="admin" class="section" style="display:none;">
+            <div class="admin-content">
+                <h2>Panel de Administración</h2>
+                
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <h3>Total de Series</h3>
+                        <p class="stat-number" id="totalSeries">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Usuarios Registrados</h3>
+                        <p class="stat-number" id="totalUsers">0</p>
+                    </div>
+                </div>
+
+                <div class="admin-section">
+                    <h3>Gestión de Series</h3>
+                    <button class="btn-secondary" onclick="openAddSeriesModal()">+ Nueva Serie</button>
+                    <div id="adminSeriesList" class="admin-list"></div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Modal for Add/Edit Series -->
+    <div id="seriesModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="close" onclick="closeSeriesModal()">&times;</span>
+            <h2 id="modalTitle">Agregar Nueva Serie</h2>
+            <form id="seriesForm" onsubmit="handleSeriesSubmit(event)">
+                <div class="form-group">
+                    <label for="title">Título:</label>
+                    <input type="text" id="title" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Descripción:</label>
+                    <textarea id="description" name="description" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="year">Año de Lanzamiento:</label>
+                    <input type="number" id="year" name="year" min="1900" max="2100">
+                </div>
+                <div class="form-group">
+                    <label for="genre">Género:</label>
+                    <input type="text" id="genre" name="genre" placeholder="Ej: Comedia, Drama...">
+                </div>
+                <div class="form-group">
+                    <label for="rating">Calificación (1-10):</label>
+                    <input type="number" id="rating" name="rating" min="1" max="10" step="0.1">
+                </div>
+                <input type="hidden" id="seriesId" value="">
+                <div class="modal-buttons">
+                    <button type="submit" class="btn-primary">Guardar</button>
+                    <button type="button" class="btn-secondary" onclick="closeSeriesModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Scripts -->
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
